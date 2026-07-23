@@ -68,9 +68,12 @@ In the options page:
    leave the table empty, set the unit to days, and set the fallback to 1. When
    entering days, **Hours per working day** (default 8) converts days to the
    hours used internally and drives when the panel shows `d` vs `h`.
-4. **Time counting** - toggle business-hours vs wall-clock and set your workday.
+4. **Time counting** - toggle business-hours vs wall-clock, set your workday,
+   and choose whether the panel shows durations as days, hours, or auto (days
+   once a duration is a working day or more, hours below that).
 
-Then open any issue in Linear - the panel appears bottom-right.
+Then open any issue in Linear - the panel appears bottom-right. **Drag it by its
+header** to reposition; the position is remembered across issues and reloads.
 
 ## Tests
 

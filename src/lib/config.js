@@ -14,6 +14,7 @@ export const DEFAULT_CONFIG = {
   workdayEndHour: 17,
   workdays: [1, 2, 3, 4, 5], // 0=Sun .. 6=Sat
   hoursPerDay: 8, // length of a working day, for day<->hour conversion + display
+  displayUnit: "auto", // panel display: "auto" | "days" | "hours"
   mapping: {
     unit: "days", // "days" | "hours"
     table: { "1": 0.5, "2": 1, "3": 2, "5": 4, "8": 8 },

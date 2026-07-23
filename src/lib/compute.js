@@ -115,6 +115,7 @@ export function analyzeIssue(issue, cfg, nowMs) {
     ratio: expectedHours ? totalActiveHours / expectedHours : null,
     mode: cfg.businessHours ? "business" : "wallclock",
     hoursPerDay: cfg.hoursPerDay || 8,
+    displayUnit: cfg.displayUnit || "auto",
     breakdown,
   };
 }

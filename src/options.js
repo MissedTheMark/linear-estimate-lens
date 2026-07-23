@@ -89,6 +89,7 @@ async function load() {
   $("workdayStartHour").value = cfg.workdayStartHour;
   $("workdayEndHour").value = cfg.workdayEndHour;
   $("hoursPerDay").value = cfg.hoursPerDay;
+  $("displayUnit").value = cfg.displayUnit || "auto";
   $("unit").value = cfg.mapping.unit || "hours";
   $("perPoint").value = cfg.mapping.perPoint;
   renderMappingRows(cfg.mapping.table);
@@ -106,6 +107,7 @@ async function save() {
     workdayStartHour: Number($("workdayStartHour").value),
     workdayEndHour: Number($("workdayEndHour").value),
     hoursPerDay: Number($("hoursPerDay").value) || 8,
+    displayUnit: $("displayUnit").value,
     workdays: readWorkdays(),
     mapping: readMapping(),
   };

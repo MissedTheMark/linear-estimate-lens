@@ -100,6 +100,13 @@
     <label>Workdays</label>
     <div class="days" id="workdays"></div>
 
+    <label for="displayUnit" style="margin-top: 16px;">Show durations in the panel as</label>
+    <select id="displayUnit">
+      <option value="auto">Auto (days if ≥ 1 working day, else hours)</option>
+      <option value="days">Always days</option>
+      <option value="hours">Always hours</option>
+    </select>
+
     <div class="row" style="margin-top: 28px;">
       <button type="button" id="save">Save</button>
       <span id="status"></span>

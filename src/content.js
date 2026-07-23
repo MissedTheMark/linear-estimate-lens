@@ -2,24 +2,31 @@
 // issue identifier and (re)render a floating panel whenever it changes.
 
 const PANEL_ID = "lel-panel";
+const POS_KEY = "lelPanelPos";
 let lastIdentifier = null;
 let collapsed = false;
+let panelPos = null; // { left, top } once the user has dragged it
 
 function currentIdentifier() {
   const m = location.pathname.match(/\/issue\/([A-Za-z0-9]+-\d+)/);
   return m ? m[1].toUpperCase() : null;
 }
 
-function fmtDuration(h, hoursPerDay) {
+function fmtDuration(h, hoursPerDay, displayUnit) {
   if (h == null) return "-";
   const perDay = hoursPerDay || 8;
-  if (h >= perDay) {
+  const asDays = () => {
     const d = h / perDay;
     return `${d < 10 ? d.toFixed(1) : Math.round(d)}d`;
-  }
-  if (h < 1) return `${Math.round(h * 60)}m`;
-  if (h < 10) return `${h.toFixed(1)}h`;
-  return `${Math.round(h)}h`;
+  };
+  const asHours = () => {
+    if (h < 1) return `${Math.round(h * 60)}m`;
+    if (h < 10) return `${h.toFixed(1)}h`;
+    return `${Math.round(h)}h`;
+  };
+  if (displayUnit === "days") return asDays();
+  if (displayUnit === "hours") return asHours();
+  return h >= perDay ? asDays() : asHours(); // "auto"
 }
 
 function ratioClass(ratio) {
@@ -29,6 +36,16 @@ function ratioClass(ratio) {
   return "lel-bad";
 }
 
+function applyPos(el) {
+  if (!panelPos) return;
+  const maxL = Math.max(0, window.innerWidth - el.offsetWidth);
+  const maxT = Math.max(0, window.innerHeight - el.offsetHeight);
+  el.style.left = `${Math.min(Math.max(0, panelPos.left), maxL)}px`;
+  el.style.top = `${Math.min(Math.max(0, panelPos.top), maxT)}px`;
+  el.style.right = "auto";
+  el.style.bottom = "auto";
+}
+
 function ensurePanel() {
   let el = document.getElementById(PANEL_ID);
   if (!el) {
@@ -36,6 +53,7 @@ function ensurePanel() {
     el.id = PANEL_ID;
     document.body.appendChild(el);
   }
+  applyPos(el);
   return el;
 }
 
@@ -43,11 +61,33 @@ function removePanel() {
   document.getElementById(PANEL_ID)?.remove();
 }
 
+function attachDrag(el) {
+  const head = el.querySelector(".lel-head");
+  head.addEventListener("mousedown", (e) => {
+    if (e.target.closest(".lel-toggle")) return;
+    e.preventDefault();
+    const rect = el.getBoundingClientRect();
+    const offX = e.clientX - rect.left;
+    const offY = e.clientY - rect.top;
+    const onMove = (ev) => {
+      panelPos = { left: ev.clientX - offX, top: ev.clientY - offY };
+      applyPos(el);
+    };
+    const onUp = () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      if (panelPos) chrome.storage.local.set({ [POS_KEY]: panelPos });
+    };
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  });
+}
+
 function renderShell(bodyHtml) {
   const el = ensurePanel();
   el.className = collapsed ? "lel-collapsed" : "";
   el.innerHTML = `
-    <div class="lel-head">
+    <div class="lel-head" title="Drag to move">
       <span class="lel-title">Estimate Lens</span>
       <button class="lel-toggle" title="Collapse">${collapsed ? "+" : "–"}</button>
     </div>
@@ -58,6 +98,7 @@ function renderShell(bodyHtml) {
     el.className = collapsed ? "lel-collapsed" : "";
     el.querySelector(".lel-toggle").textContent = collapsed ? "+" : "–";
   });
+  attachDrag(el);
 }
 
 function renderLoading(identifier) {
@@ -78,7 +119,7 @@ function renderError(resp) {
 function renderResult(r) {
   const ratioTxt = r.ratio == null ? "no estimate" : `${Math.round(r.ratio * 100)}% of estimate`;
   const modeTxt = r.mode === "business" ? "business hrs" : "wall-clock";
-  const fmt = (h) => fmtDuration(h, r.hoursPerDay);
+  const fmt = (h) => fmtDuration(h, r.hoursPerDay, r.displayUnit);
   renderShell(`
     <div class="lel-row lel-badge ${ratioClass(r.ratio)}">
       <span>${ratioTxt}</span>
@@ -116,6 +157,14 @@ function tick() {
   if (id) analyze(id);
   else removePanel();
 }
+
+chrome.storage.local.get(POS_KEY).then((stored) => {
+  if (stored && stored[POS_KEY]) {
+    panelPos = stored[POS_KEY];
+    const el = document.getElementById(PANEL_ID);
+    if (el) applyPos(el);
+  }
+});
 
 setInterval(tick, 1000);
 tick();

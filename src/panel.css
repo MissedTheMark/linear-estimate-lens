@@ -22,6 +22,8 @@
   padding: 8px 10px;
   background: rgba(0, 0, 0, 0.04);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: move;
+  user-select: none;
 }
 #lel-panel .lel-title {
   font-weight: 600;
@@ -54,9 +56,9 @@
   border-radius: 6px;
   margin-bottom: 10px;
 }
-#lel-panel .lel-good { background: #e6f6ec; color: #1a7f43; }
-#lel-panel .lel-warn { background: #fdf3e2; color: #a86400; }
-#lel-panel .lel-bad { background: #fcebeb; color: #b42318; }
+#lel-panel .lel-good { background: #eaeef2; color: #48576b; }
+#lel-panel .lel-warn { background: #f4eee2; color: #7c6a43; }
+#lel-panel .lel-bad { background: #f1e5e0; color: #8a5647; }
 #lel-panel .lel-neutral { background: rgba(0, 0, 0, 0.05); color: inherit; opacity: 0.8; }
 
 #lel-panel .lel-grid {
@@ -100,9 +102,9 @@
     background: rgba(255, 255, 255, 0.05);
     border-bottom-color: rgba(255, 255, 255, 0.08);
   }
-  #lel-panel .lel-good { background: rgba(46, 160, 87, 0.18); color: #6ee7a0; }
-  #lel-panel .lel-warn { background: rgba(210, 153, 34, 0.18); color: #f0c674; }
-  #lel-panel .lel-bad { background: rgba(180, 35, 24, 0.22); color: #ff8b80; }
+  #lel-panel .lel-good { background: rgba(130, 160, 190, 0.16); color: #adc3d6; }
+  #lel-panel .lel-warn { background: rgba(190, 160, 100, 0.16); color: #d8c290; }
+  #lel-panel .lel-bad { background: rgba(190, 120, 95, 0.18); color: #dba392; }
   #lel-panel .lel-neutral { background: rgba(255, 255, 255, 0.07); }
   #lel-panel .lel-foot { border-top-color: rgba(255, 255, 255, 0.1); }
 }
