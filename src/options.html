@@ -14,10 +14,10 @@
         --muted: #5c6572;
         --border: #e4e7ec;
         --border-strong: #d3d8e0;
-        --accent: #5e6ad2;
-        --accent-hover: #505bc4;
+        --accent: #0f766e;
+        --accent-hover: #0c605a;
         --accent-ink: #ffffff;
-        --focus: rgba(94, 106, 210, 0.32);
+        --focus: rgba(15, 118, 110, 0.28);
         --ok: #1a7f43;
         --shadow: 0 1px 2px rgba(20, 22, 26, 0.05), 0 10px 30px rgba(20, 22, 26, 0.07);
         --r: 10px;
@@ -33,10 +33,10 @@
           --muted: #8b93a0;
           --border: #2a2e35;
           --border-strong: #3a4048;
-          --accent: #7c86e0;
-          --accent-hover: #8f98e8;
-          --accent-ink: #14161a;
-          --focus: rgba(124, 134, 224, 0.4);
+          --accent: #14b8a6;
+          --accent-hover: #2dd4bf;
+          --accent-ink: #08201d;
+          --focus: rgba(20, 184, 166, 0.38);
           --ok: #5fd08a;
           --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
         }
@@ -84,6 +84,8 @@
 
       .field { margin: 0; }
       .field + .field { margin-top: 16px; }
+      /* Fields laid out by a grid/flex parent are spaced by gap, not margin. */
+      .grid-2 > .field + .field, .row .field + .field { margin-top: 0; }
       label { display: block; font-size: 13px; font-weight: 550; color: var(--ink-2); margin-bottom: 6px; }
 
       input[type="text"], input[type="password"], input[type="number"], select {
@@ -147,7 +149,7 @@
       .days input { accent-color: var(--accent-ink); }
 
       .mapping { border-collapse: collapse; margin-top: 12px; }
-      .mapping td { padding: 3px 8px 3px 0; color: var(--muted); font-size: 13px; }
+      .mapping td { padding: 4px 8px 4px 0; color: var(--muted); font-size: 13px; vertical-align: middle; }
       .mapping .num { width: 78px; }
 
       .state-list {
