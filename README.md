@@ -1,3 +1,8 @@
+# Don't be _that guy_ and use this for anything other than evaluating rough correlations between estimates and time taken
+
+
+
+
 # Linear Estimate Lens
 
 A Chrome (MV3) browser extension. When you open an issue in Linear, it shows a
