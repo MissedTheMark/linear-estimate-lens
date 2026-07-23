@@ -108,3 +108,76 @@
   #lel-panel .lel-neutral { background: rgba(255, 255, 255, 0.07); }
   #lel-panel .lel-foot { border-top-color: rgba(255, 255, 255, 0.1); }
 }
+
+/* ---- Board card badge ---- */
+.lel-board-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px 1px 5px;
+  border-radius: 999px;
+  font: 600 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: rgba(0, 0, 0, 0.06);
+  color: #48576b;
+  cursor: default;
+}
+.lel-board-badge .lel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.lel-board-badge.lel-good { background: #eaeef2; color: #48576b; }
+.lel-board-badge.lel-warn { background: #f4eee2; color: #7c6a43; }
+.lel-board-badge.lel-bad { background: #f1e5e0; color: #8a5647; }
+
+/* ---- Board hover tooltip ---- */
+.lel-board-tip {
+  position: fixed;
+  z-index: 2147483000;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.lel-board-tip .lel-tip-head { font-weight: 600; margin-bottom: 6px; }
+.lel-board-tip .lel-tip-badge {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.lel-board-tip .lel-tip-badge.lel-good { background: #eaeef2; color: #48576b; }
+.lel-board-tip .lel-tip-badge.lel-warn { background: #f4eee2; color: #7c6a43; }
+.lel-board-tip .lel-tip-badge.lel-bad { background: #f1e5e0; color: #8a5647; }
+.lel-board-tip .lel-tip-badge.lel-neutral { background: rgba(0, 0, 0, 0.05); }
+.lel-board-tip .lel-tip-row { display: flex; justify-content: space-between; gap: 12px; }
+.lel-board-tip .lel-tip-k { opacity: 0.6; }
+
+@media (prefers-color-scheme: dark) {
+  .lel-board-badge { background: rgba(255, 255, 255, 0.08); color: #adc3d6; }
+  .lel-board-badge.lel-good { background: rgba(130, 160, 190, 0.16); color: #adc3d6; }
+  .lel-board-badge.lel-warn { background: rgba(190, 160, 100, 0.16); color: #d8c290; }
+  .lel-board-badge.lel-bad { background: rgba(190, 120, 95, 0.18); color: #dba392; }
+
+  .lel-board-tip {
+    color: #e6e6e6;
+    background: #1c1c1f;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+  .lel-board-tip .lel-tip-badge.lel-good { background: rgba(130, 160, 190, 0.16); color: #adc3d6; }
+  .lel-board-tip .lel-tip-badge.lel-warn { background: rgba(190, 160, 100, 0.16); color: #d8c290; }
+  .lel-board-tip .lel-tip-badge.lel-bad { background: rgba(190, 120, 95, 0.18); color: #dba392; }
+  .lel-board-tip .lel-tip-badge.lel-neutral { background: rgba(255, 255, 255, 0.07); }
+}

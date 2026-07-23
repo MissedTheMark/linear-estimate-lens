@@ -80,3 +80,28 @@ export async function fetchWorkflowStates(apiKey) {
   const data = await linearQuery(apiKey, STATES_QUERY, {});
   return data?.workflowStates?.nodes || [];
 }
+
+// Bulk fetch for board cards: one query per team key, no history. `numbers` is
+// the list of issue numbers (the digits after the team key in an identifier).
+const ISSUES_LITE_QUERY = `
+  query BoardIssues($teamKey: String!, $numbers: [Float!]!) {
+    issues(
+      filter: { team: { key: { eq: $teamKey } }, number: { in: $numbers } }
+      first: 250
+    ) {
+      nodes {
+        identifier
+        estimate
+        startedAt
+        completedAt
+        updatedAt
+        state { name type }
+      }
+    }
+  }
+`;
+
+export async function fetchIssuesLite(apiKey, teamKey, numbers) {
+  const data = await linearQuery(apiKey, ISSUES_LITE_QUERY, { teamKey, numbers });
+  return data?.issues?.nodes || [];
+}

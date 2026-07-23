@@ -15,6 +15,7 @@ export const DEFAULT_CONFIG = {
   workdays: [1, 2, 3, 4, 5], // 0=Sun .. 6=Sat
   hoursPerDay: 8, // length of a working day, for day<->hour conversion + display
   displayUnit: "auto", // panel display: "auto" | "days" | "hours"
+  boardIndicators: true, // show estimate-vs-actual dots on board cards
   mapping: {
     unit: "days", // "days" | "hours"
     table: {}, // empty -> every estimate uses the flat perPoint rate below

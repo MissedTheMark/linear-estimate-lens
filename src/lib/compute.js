@@ -120,6 +120,37 @@ export function analyzeIssue(issue, cfg, nowMs) {
   };
 }
 
+// Cheap board metric: elapsed active time from first start to completion (or
+// now), with no state history. Coarser than analyzeIssue - it does not split
+// In Progress vs In Review and counts all time after the first "started" - but
+// it needs only fields available in a single bulk query, so it scales to a
+// whole board's worth of cards.
+export function analyzeIssueLite(issue, cfg, nowMs) {
+  const startMs = issue.startedAt ? new Date(issue.startedAt).getTime() : null;
+  const endMs = issue.completedAt ? new Date(issue.completedAt).getTime() : nowMs;
+  let activeHours = null;
+  if (startMs != null) {
+    const ms = cfg.businessHours
+      ? businessMsBetween(startMs, endMs, cfg)
+      : Math.max(0, endMs - startMs);
+    activeHours = ms / MS_PER_HOUR;
+  }
+  const expectedHours = expectedHoursFor(issue.estimate, cfg);
+  const ratio =
+    expectedHours && activeHours != null ? activeHours / expectedHours : null;
+  return {
+    identifier: issue.identifier,
+    estimate: issue.estimate ?? null,
+    started: startMs != null,
+    completed: !!issue.completedAt,
+    activeHours,
+    expectedHours,
+    ratio,
+    hoursPerDay: cfg.hoursPerDay || 8,
+    displayUnit: cfg.displayUnit || "auto",
+  };
+}
+
 export function expectedHoursFor(estimate, cfg) {
   if (estimate == null || estimate === 0) return null;
   const mapping = cfg.mapping || {};

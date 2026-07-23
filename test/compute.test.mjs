@@ -1,5 +1,10 @@
 import assert from "node:assert";
-import { analyzeIssue, businessMsBetween, expectedHoursFor } from "../src/lib/compute.js";
+import {
+  analyzeIssue,
+  analyzeIssueLite,
+  businessMsBetween,
+  expectedHoursFor,
+} from "../src/lib/compute.js";
 
 const cfg = {
   progressStates: ["In Progress"],
@@ -99,6 +104,82 @@ check("no history, in-flight uses now", () => {
   assert.equal(r.progressHours, 3);
   assert.equal(r.reviewHours, 0);
   assert.equal(r.ratio, 3 / 8);
+});
+
+// --- analyzeIssueLite (board metric) ---
+const liteCfg = {
+  businessHours: true,
+  workdayStartHour: 9,
+  workdayEndHour: 17,
+  workdays: [1, 2, 3, 4, 5],
+  hoursPerDay: 8,
+  displayUnit: "auto",
+  // 1 point = 1 day (the shipped default)
+  mapping: { unit: "days", table: {}, perPoint: 1 },
+};
+
+check("lite: started+completed, exactly on estimate", () => {
+  const issue = {
+    identifier: "MAS-10",
+    estimate: 1, // 1 day = 8 business hours expected
+    startedAt: new Date(2026, 6, 20, 9, 0, 0).toISOString(), // Mon 09:00
+    completedAt: new Date(2026, 6, 20, 17, 0, 0).toISOString(), // Mon 17:00 = 8 business h
+    state: { name: "Done", type: "completed" },
+  };
+  const r = analyzeIssueLite(issue, liteCfg, Date.now());
+  assert.equal(r.activeHours, 8);
+  assert.equal(r.expectedHours, 8);
+  assert.equal(r.ratio, 1);
+  assert.equal(r.completed, true);
+});
+
+check("lite: over estimate (2 business days spent, 1 estimated)", () => {
+  const issue = {
+    identifier: "MAS-11",
+    estimate: 1,
+    startedAt: new Date(2026, 6, 20, 9, 0, 0).toISOString(), // Mon 09:00
+    completedAt: new Date(2026, 6, 21, 17, 0, 0).toISOString(), // Tue 17:00 = 16 business h
+    state: { name: "Done", type: "completed" },
+  };
+  const r = analyzeIssueLite(issue, liteCfg, Date.now());
+  assert.equal(r.activeHours, 16);
+  assert.equal(r.ratio, 2);
+});
+
+check("lite: in-flight uses now", () => {
+  const now = new Date(2026, 6, 20, 13, 0, 0).getTime(); // Mon 13:00
+  const issue = {
+    identifier: "MAS-12",
+    estimate: 1,
+    startedAt: new Date(2026, 6, 20, 9, 0, 0).toISOString(), // 4 business h ago
+    completedAt: null,
+    state: { name: "In Progress", type: "started" },
+  };
+  const r = analyzeIssueLite(issue, liteCfg, now);
+  assert.equal(r.activeHours, 4);
+  assert.equal(r.ratio, 0.5);
+  assert.equal(r.completed, false);
+});
+
+check("lite: not started -> no ratio", () => {
+  const r = analyzeIssueLite(
+    { identifier: "MAS-13", estimate: 3, startedAt: null, completedAt: null, state: { name: "Todo", type: "unstarted" } },
+    liteCfg,
+    Date.now()
+  );
+  assert.equal(r.started, false);
+  assert.equal(r.activeHours, null);
+  assert.equal(r.ratio, null);
+});
+
+check("lite: no estimate -> no ratio", () => {
+  const r = analyzeIssueLite(
+    { identifier: "MAS-14", estimate: null, startedAt: new Date(2026, 6, 20, 9, 0, 0).toISOString(), completedAt: null, state: { name: "In Progress", type: "started" } },
+    liteCfg,
+    new Date(2026, 6, 20, 13, 0, 0).getTime()
+  );
+  assert.equal(r.expectedHours, null);
+  assert.equal(r.ratio, null);
 });
 
 console.log(`\n${passed} checks passed`);
