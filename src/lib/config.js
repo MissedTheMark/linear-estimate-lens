@@ -1,8 +1,10 @@
 export const CONFIG_KEY = "lelConfig";
 
 // Estimate scale is unitless in Linear. `table` maps a specific estimate value
-// to expected business hours; `perPoint` is the linear fallback for any value
-// not in the table (expected = estimate * perPoint).
+// to an expected duration; `perPoint` is the linear fallback for any value not
+// in the table (expected = estimate * perPoint). `unit` says whether those
+// numbers are days or hours; day values are converted to hours using
+// `hoursPerDay`.
 export const DEFAULT_CONFIG = {
   apiKey: "",
   progressStates: ["In Progress"],
@@ -11,9 +13,11 @@ export const DEFAULT_CONFIG = {
   workdayStartHour: 9,
   workdayEndHour: 17,
   workdays: [1, 2, 3, 4, 5], // 0=Sun .. 6=Sat
+  hoursPerDay: 8, // length of a working day, for day<->hour conversion + display
   mapping: {
-    table: { "1": 4, "2": 8, "3": 16, "5": 32, "8": 64 },
-    perPoint: 8,
+    unit: "days", // "days" | "hours"
+    table: { "1": 0.5, "2": 1, "3": 2, "5": 4, "8": 8 },
+    perPoint: 1,
   },
 };
 

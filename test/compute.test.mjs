@@ -8,7 +8,8 @@ const cfg = {
   workdayStartHour: 9,
   workdayEndHour: 17,
   workdays: [1, 2, 3, 4, 5],
-  mapping: { table: { "1": 4, "2": 8, "3": 16 }, perPoint: 8 },
+  hoursPerDay: 8,
+  mapping: { unit: "hours", table: { "1": 4, "2": 8, "3": 16 }, perPoint: 8 },
 };
 
 let passed = 0;
@@ -18,11 +19,22 @@ const check = (name, fn) => {
   console.log("  ok -", name);
 };
 
-// --- expectedHoursFor ---
-check("mapping table hit", () => assert.equal(expectedHoursFor(3, cfg.mapping), 16));
-check("mapping fallback perPoint", () => assert.equal(expectedHoursFor(5, cfg.mapping), 40));
-check("no estimate -> null", () => assert.equal(expectedHoursFor(null, cfg.mapping), null));
-check("zero estimate -> null", () => assert.equal(expectedHoursFor(0, cfg.mapping), null));
+// --- expectedHoursFor (hours unit) ---
+check("mapping table hit", () => assert.equal(expectedHoursFor(3, cfg), 16));
+check("mapping fallback perPoint", () => assert.equal(expectedHoursFor(5, cfg), 40));
+check("no estimate -> null", () => assert.equal(expectedHoursFor(null, cfg), null));
+check("zero estimate -> null", () => assert.equal(expectedHoursFor(0, cfg), null));
+
+// --- expectedHoursFor (days unit) ---
+const daysCfg = {
+  ...cfg,
+  hoursPerDay: 8,
+  mapping: { unit: "days", table: { "3": 2 }, perPoint: 1 },
+};
+check("days table hit -> hours", () => assert.equal(expectedHoursFor(3, daysCfg), 16)); // 2d * 8h
+check("days fallback: 1 day per point", () => assert.equal(expectedHoursFor(5, daysCfg), 40)); // 5 * 1d * 8h
+check("days honours hoursPerDay=7.5", () =>
+  assert.equal(expectedHoursFor(2, { ...daysCfg, hoursPerDay: 7.5 }), 15)); // 2 * 1d * 7.5h
 
 // --- businessMsBetween ---
 check("business hours within one workday", () => {

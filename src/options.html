@@ -59,13 +59,28 @@
     </div>
     <div id="stateList" hidden></div>
 
-    <h2>Estimate → expected hours</h2>
-    <p class="hint">Business hours expected for each estimate value. Values not listed use the per-point fallback.</p>
+    <h2>Estimate → expected time</h2>
+    <div class="row">
+      <label style="margin: 0;">Estimate values are in</label>
+      <select id="unit">
+        <option value="days">days</option>
+        <option value="hours">hours</option>
+      </select>
+      <span id="perDayWrap" class="row" style="gap: 6px;">
+        <label style="margin: 0;">Hours per working day</label>
+        <input type="number" id="hoursPerDay" min="1" max="24" step="0.5" style="width: 70px;" />
+      </span>
+    </div>
+    <p class="hint">
+      Expected time for each estimate value. Values not listed fall back to the
+      per-point rate below. For a flat "1 day per point", just leave the table
+      empty and set the fallback to 1.
+    </p>
     <table id="mappingTable"></table>
     <div class="row" style="margin-top: 8px;">
       <button type="button" class="secondary" id="addRow">Add row</button>
     </div>
-    <label for="perPoint" style="margin-top: 16px;">Fallback: hours per point</label>
+    <label for="perPoint" style="margin-top: 16px;">Fallback: <span class="unit-word">days</span> per point</label>
     <input type="number" id="perPoint" min="0" step="0.5" style="width: 100px;" />
 
     <h2>Time counting</h2>

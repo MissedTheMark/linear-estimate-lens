@@ -5,6 +5,26 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const $ = (id) => document.getElementById(id);
 
+function unitSuffix() {
+  return $("unit").value === "days" ? "d" : "h";
+}
+
+function unitWord() {
+  return $("unit").value === "days" ? "days" : "hours";
+}
+
+// Reflect the chosen unit everywhere: row suffixes, the fallback label, and
+// whether "hours per working day" is relevant (only when entering days).
+function updateUnitLabels() {
+  document
+    .querySelectorAll(".unit-sfx")
+    .forEach((el) => (el.textContent = unitSuffix()));
+  document
+    .querySelectorAll(".unit-word")
+    .forEach((el) => (el.textContent = unitWord()));
+  $("perDayWrap").style.display = $("unit").value === "days" ? "flex" : "none";
+}
+
 function renderMappingRows(table) {
   const el = $("mappingTable");
   el.innerHTML = "";
@@ -12,15 +32,15 @@ function renderMappingRows(table) {
     (a, b) => Number(a[0]) - Number(b[0])
   );
   if (entries.length === 0) entries.push(["", ""]);
-  for (const [pts, hrs] of entries) addMappingRow(pts, hrs);
+  for (const [pts, val] of entries) addMappingRow(pts, val);
 }
 
-function addMappingRow(pts = "", hrs = "") {
+function addMappingRow(pts = "", val = "") {
   const el = $("mappingTable");
   const tr = document.createElement("tr");
   tr.innerHTML = `
     <td><input type="number" class="pts" min="0" step="1" value="${pts}" style="width:80px" /> pts</td>
-    <td>→ <input type="number" class="hrs" min="0" step="0.5" value="${hrs}" style="width:90px" /> h</td>
+    <td>→ <input type="number" class="val" min="0" step="0.5" value="${val}" style="width:90px" /> <span class="unit-sfx">${unitSuffix()}</span></td>
     <td><button type="button" class="secondary del">✕</button></td>
   `;
   tr.querySelector(".del").addEventListener("click", () => tr.remove());
@@ -31,10 +51,10 @@ function readMapping() {
   const table = {};
   for (const tr of $("mappingTable").querySelectorAll("tr")) {
     const pts = tr.querySelector(".pts").value.trim();
-    const hrs = tr.querySelector(".hrs").value.trim();
-    if (pts !== "" && hrs !== "") table[String(Number(pts))] = Number(hrs);
+    const val = tr.querySelector(".val").value.trim();
+    if (pts !== "" && val !== "") table[String(Number(pts))] = Number(val);
   }
-  return { table, perPoint: Number($("perPoint").value) || 0 };
+  return { unit: $("unit").value, table, perPoint: Number($("perPoint").value) || 0 };
 }
 
 function renderWorkdays(selected) {
@@ -68,9 +88,12 @@ async function load() {
   $("businessHours").checked = cfg.businessHours;
   $("workdayStartHour").value = cfg.workdayStartHour;
   $("workdayEndHour").value = cfg.workdayEndHour;
+  $("hoursPerDay").value = cfg.hoursPerDay;
+  $("unit").value = cfg.mapping.unit || "hours";
   $("perPoint").value = cfg.mapping.perPoint;
   renderMappingRows(cfg.mapping.table);
   renderWorkdays(cfg.workdays);
+  updateUnitLabels();
 }
 
 async function save() {
@@ -82,6 +105,7 @@ async function save() {
     businessHours: $("businessHours").checked,
     workdayStartHour: Number($("workdayStartHour").value),
     workdayEndHour: Number($("workdayEndHour").value),
+    hoursPerDay: Number($("hoursPerDay").value) || 8,
     workdays: readWorkdays(),
     mapping: readMapping(),
   };
@@ -152,4 +176,5 @@ async function loadStates() {
 $("save").addEventListener("click", save);
 $("addRow").addEventListener("click", () => addMappingRow());
 $("loadStates").addEventListener("click", loadStates);
+$("unit").addEventListener("change", updateUnitLabels);
 load();

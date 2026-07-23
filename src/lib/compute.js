@@ -99,7 +99,7 @@ export function analyzeIssue(issue, cfg, nowMs) {
   const progressHours = progressMs / MS_PER_HOUR;
   const reviewHours = reviewMs / MS_PER_HOUR;
   const totalActiveHours = progressHours + reviewHours;
-  const expectedHours = expectedHoursFor(issue.estimate, cfg.mapping);
+  const expectedHours = expectedHoursFor(issue.estimate, cfg);
 
   return {
     identifier: issue.identifier,
@@ -114,14 +114,18 @@ export function analyzeIssue(issue, cfg, nowMs) {
     totalActiveHours,
     ratio: expectedHours ? totalActiveHours / expectedHours : null,
     mode: cfg.businessHours ? "business" : "wallclock",
+    hoursPerDay: cfg.hoursPerDay || 8,
     breakdown,
   };
 }
 
-export function expectedHoursFor(estimate, mapping) {
+export function expectedHoursFor(estimate, cfg) {
   if (estimate == null || estimate === 0) return null;
+  const mapping = cfg.mapping || {};
+  const hoursPerDay = cfg.hoursPerDay || 8;
+  const toHours = (v) => (mapping.unit === "days" ? v * hoursPerDay : v);
   const fromTable = mapping.table?.[String(estimate)];
-  if (fromTable != null) return fromTable;
-  if (mapping.perPoint != null) return estimate * mapping.perPoint;
+  if (fromTable != null) return toHours(fromTable);
+  if (mapping.perPoint != null) return toHours(estimate * mapping.perPoint);
   return null;
 }

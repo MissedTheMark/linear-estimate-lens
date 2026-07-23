@@ -39,8 +39,12 @@ In the options page:
    Review. Defaults are `In Progress` and `In Review`. Use **Load states from
    my workspace** to see the actual state names across your teams and add them
    with one click.
-3. **Estimate → expected hours** - map each estimate value to expected business
-   hours; anything not listed falls back to *hours per point*.
+3. **Estimate → expected time** - choose whether you think in **days** or
+   **hours**, then map each estimate value to an expected duration; anything not
+   listed falls back to the *per-point* rate. For a flat "1 day per point",
+   leave the table empty, set the unit to days, and set the fallback to 1. When
+   entering days, **Hours per working day** (default 8) converts days to the
+   hours used internally and drives when the panel shows `d` vs `h`.
 4. **Time counting** - toggle business-hours vs wall-clock and set your workday.
 
 Then open any issue in Linear - the panel appears bottom-right.

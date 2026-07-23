@@ -10,8 +10,13 @@ function currentIdentifier() {
   return m ? m[1].toUpperCase() : null;
 }
 
-function fmtHours(h) {
+function fmtDuration(h, hoursPerDay) {
   if (h == null) return "-";
+  const perDay = hoursPerDay || 8;
+  if (h >= perDay) {
+    const d = h / perDay;
+    return `${d < 10 ? d.toFixed(1) : Math.round(d)}d`;
+  }
   if (h < 1) return `${Math.round(h * 60)}m`;
   if (h < 10) return `${h.toFixed(1)}h`;
   return `${Math.round(h)}h`;
@@ -73,19 +78,20 @@ function renderError(resp) {
 function renderResult(r) {
   const ratioTxt = r.ratio == null ? "no estimate" : `${Math.round(r.ratio * 100)}% of estimate`;
   const modeTxt = r.mode === "business" ? "business hrs" : "wall-clock";
+  const fmt = (h) => fmtDuration(h, r.hoursPerDay);
   renderShell(`
     <div class="lel-row lel-badge ${ratioClass(r.ratio)}">
       <span>${ratioTxt}</span>
     </div>
     <div class="lel-grid">
       <div class="lel-k">Estimate</div>
-      <div class="lel-v">${r.estimate == null ? "–" : r.estimate + " pts"} → ${fmtHours(r.expectedHours)} expected</div>
+      <div class="lel-v">${r.estimate == null ? "–" : r.estimate + " pts"} → ${fmt(r.expectedHours)} expected</div>
       <div class="lel-k">In Progress</div>
-      <div class="lel-v">${fmtHours(r.progressHours)}</div>
+      <div class="lel-v">${fmt(r.progressHours)}</div>
       <div class="lel-k">In Review</div>
-      <div class="lel-v">${fmtHours(r.reviewHours)}</div>
+      <div class="lel-v">${fmt(r.reviewHours)}</div>
       <div class="lel-k">Active total</div>
-      <div class="lel-v"><strong>${fmtHours(r.totalActiveHours)}</strong></div>
+      <div class="lel-v"><strong>${fmt(r.totalActiveHours)}</strong></div>
     </div>
     <div class="lel-foot">${r.completed ? "completed" : "in flight"} · ${modeTxt}</div>
   `);
