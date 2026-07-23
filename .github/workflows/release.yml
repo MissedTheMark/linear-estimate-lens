@@ -1,0 +1,86 @@
+name: Release
+
+# Cut a release by pushing a version tag:
+#   npm version patch        # bumps package.json + creates a git tag
+#   git push && git push --tags
+# A push of a tag like v0.2.0 builds both browser packages and publishes a
+# GitHub Release with them attached. Manual runs (workflow_dispatch) just
+# build and upload the zips as workflow artifacts, without creating a release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test
+        run: npm test
+
+      - name: Determine version
+        id: ver
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(node -p "require('./package.json').version")"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building version ${VERSION}"
+
+      - name: Build both targets
+        run: npm run build
+
+      - name: Stamp manifest version
+        run: |
+          node -e '
+            const fs = require("fs");
+            const v = process.argv[1];
+            for (const t of ["chrome", "firefox"]) {
+              const p = `build/${t}/manifest.json`;
+              const m = JSON.parse(fs.readFileSync(p, "utf8"));
+              m.version = v;
+              fs.writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
+            }
+          ' "${{ steps.ver.outputs.version }}"
+
+      - name: Package
+        id: pkg
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          CHROME="linear-estimate-lens-chrome-v${V}.zip"
+          FIREFOX="linear-estimate-lens-firefox-v${V}.zip"
+          (cd build/chrome && zip -qr "../../${CHROME}" .)
+          (cd build/firefox && zip -qr "../../${FIREFOX}" .)
+          ls -la ./*.zip
+          echo "chrome=${CHROME}" >> "$GITHUB_OUTPUT"
+          echo "firefox=${FIREFOX}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-zips-v${{ steps.ver.outputs.version }}
+          path: ./*.zip
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "Linear Estimate Lens ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            "${{ steps.pkg.outputs.chrome }}" \
+            "${{ steps.pkg.outputs.firefox }}"

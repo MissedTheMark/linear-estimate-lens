@@ -80,6 +80,27 @@ In the options page:
 Then open any issue in Linear - the panel appears bottom-right. **Drag it by its
 header** to reposition; the position is remembered across issues and reloads.
 
+## Releasing
+
+Releases are built by a GitHub Actions workflow ([.github/workflows/release.yml](.github/workflows/release.yml)).
+Push a version tag and it tests, builds both browser packages, and publishes a
+GitHub Release with them attached:
+
+```
+npm version patch          # bumps package.json and creates a v0.1.1 tag
+git push && git push --tags
+```
+
+The release contains two zips - `…-chrome-vX.Y.Z.zip` and
+`…-firefox-vX.Y.Z.zip` - each with `manifest.json` at the archive root. The
+workflow stamps the tag's version into each manifest before zipping, so the
+package version always matches the release tag. Running the workflow manually
+(**Actions → Release → Run workflow**) skips the release and just uploads the
+zips as workflow artifacts, handy for testing the pipeline.
+
+Publishing to the Chrome Web Store / Firefox Add-ons is a separate step (needs
+store developer accounts and API secrets) and is not automated here.
+
 ## Tests
 
 ```
