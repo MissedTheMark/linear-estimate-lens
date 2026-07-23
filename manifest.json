@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Linear Estimate Lens",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "On a Linear issue, compares the estimate against how long it spent In Progress / In Review.",
   "permissions": [
     "storage"

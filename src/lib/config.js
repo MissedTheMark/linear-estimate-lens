@@ -17,8 +17,8 @@ export const DEFAULT_CONFIG = {
   displayUnit: "auto", // panel display: "auto" | "days" | "hours"
   mapping: {
     unit: "days", // "days" | "hours"
-    table: { "1": 0.5, "2": 1, "3": 2, "5": 4, "8": 8 },
-    perPoint: 1,
+    table: {}, // empty -> every estimate uses the flat perPoint rate below
+    perPoint: 1, // 1 point = 1 day
   },
 };
 
