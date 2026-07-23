@@ -21,11 +21,34 @@ options.
 
 ## Install (unpacked)
 
-1. Clone / open this folder.
-2. Go to `chrome://extensions`, enable **Developer mode** (top right).
-3. Click **Load unpacked** and select this folder.
-4. Click the extension's **Details → Extension options** (or right-click the
-   toolbar icon → Options).
+The source is plain JS/CSS/HTML with no bundler. A tiny build step assembles a
+loadable folder per browser under `build/`, differing only in `manifest.json`
+(Chrome uses a service worker; Firefox uses an event-page background script).
+
+```
+npm run build            # builds build/chrome and build/firefox
+npm run build:chrome
+npm run build:firefox
+```
+
+### Chrome / Edge / Brave
+
+You can load the **repo root** directly (its `manifest.json` is the Chrome one),
+or `build/chrome` after a build.
+
+1. Go to `chrome://extensions`, enable **Developer mode** (top right).
+2. Click **Load unpacked** and select the folder.
+3. Open the extension's **Details → Extension options**.
+
+### Firefox
+
+1. `npm run build:firefox`.
+2. Go to `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and select `build/firefox/manifest.json`.
+4. Open the extension's options via the puzzle-piece / add-on manager.
+
+Temporary add-ons are removed when Firefox restarts; reload it the same way, or
+package/sign it via `web-ext` for a persistent install. Requires Firefox 115+.
 
 ## Configure
 
@@ -64,5 +87,3 @@ Covers the pure time-in-state and mapping logic in `src/lib/compute.js`.
 - State matching is by **name**, case-insensitive. If two teams reuse a state
   name for different purposes, they are treated the same.
 - Business-hours uses the browser's local timezone.
-- Firefox needs `background.scripts` instead of `service_worker`; this manifest
-  targets Chromium (Chrome/Edge/Brave).

@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "TZ=UTC node test/compute.test.mjs"
+    "test": "TZ=UTC node test/compute.test.mjs",
+    "build": "node build.mjs",
+    "build:chrome": "node build.mjs chrome",
+    "build:firefox": "node build.mjs firefox"
   }
 }
