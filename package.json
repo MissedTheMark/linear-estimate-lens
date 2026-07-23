@@ -1,0 +1,10 @@
+{
+  "name": "linear-estimate-lens",
+  "version": "0.1.0",
+  "description": "Chrome extension: compare a Linear issue's estimate against time spent In Progress / In Review.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "TZ=UTC node test/compute.test.mjs"
+  }
+}

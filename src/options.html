@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Linear Estimate Lens - Options</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        max-width: 640px;
+        margin: 32px auto;
+        padding: 0 20px;
+        color: #1a1a1a;
+        line-height: 1.5;
+      }
+      h1 { font-size: 20px; }
+      h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.6; margin-top: 28px; }
+      label { display: block; font-weight: 600; margin: 12px 0 4px; }
+      input[type="text"], input[type="password"], input[type="number"] {
+        padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px;
+      }
+      input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; }
+      .hint { font-size: 12px; opacity: 0.65; margin: 2px 0 0; }
+      .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      button {
+        background: #5e6ad2; color: #fff; border: none; border-radius: 6px;
+        padding: 8px 16px; font-size: 13px; cursor: pointer;
+      }
+      button.secondary { background: #eee; color: #333; }
+      #status { margin-left: 12px; font-size: 13px; }
+      table { border-collapse: collapse; margin-top: 6px; }
+      td { padding: 2px 6px 2px 0; }
+      #stateList { margin-top: 8px; font-size: 13px; max-height: 220px; overflow: auto; border: 1px solid #eee; border-radius: 6px; padding: 8px; }
+      .state-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+      .state-name { flex: 1; }
+      .pill { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eee; }
+      .days label { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; margin-right: 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Linear Estimate Lens</h1>
+
+    <h2>Linear API key</h2>
+    <label for="apiKey">Personal API key</label>
+    <input type="password" id="apiKey" placeholder="lin_api_..." autocomplete="off" />
+    <p class="hint">
+      Create one in Linear → Settings → Security &amp; access → Personal API keys.
+      Stored only in this browser (chrome.storage.local).
+    </p>
+
+    <h2>States to measure</h2>
+    <label for="progressStates">"In Progress" state names (comma-separated)</label>
+    <input type="text" id="progressStates" />
+    <label for="reviewStates">"In Review" state names (comma-separated)</label>
+    <input type="text" id="reviewStates" />
+    <p class="hint">Matched case-insensitively against the issue's state names.</p>
+    <div class="row" style="margin-top: 10px;">
+      <button type="button" class="secondary" id="loadStates">Load states from my workspace</button>
+      <span id="statesStatus" class="hint"></span>
+    </div>
+    <div id="stateList" hidden></div>
+
+    <h2>Estimate → expected hours</h2>
+    <p class="hint">Business hours expected for each estimate value. Values not listed use the per-point fallback.</p>
+    <table id="mappingTable"></table>
+    <div class="row" style="margin-top: 8px;">
+      <button type="button" class="secondary" id="addRow">Add row</button>
+    </div>
+    <label for="perPoint" style="margin-top: 16px;">Fallback: hours per point</label>
+    <input type="number" id="perPoint" min="0" step="0.5" style="width: 100px;" />
+
+    <h2>Time counting</h2>
+    <div class="row">
+      <label style="margin: 0;"><input type="checkbox" id="businessHours" /> Count business hours only</label>
+    </div>
+    <div class="row" style="margin-top: 10px;">
+      <div>
+        <label for="workdayStartHour">Workday start (hour)</label>
+        <input type="number" id="workdayStartHour" min="0" max="23" style="width: 70px;" />
+      </div>
+      <div>
+        <label for="workdayEndHour">Workday end (hour)</label>
+        <input type="number" id="workdayEndHour" min="1" max="24" style="width: 70px;" />
+      </div>
+    </div>
+    <label>Workdays</label>
+    <div class="days" id="workdays"></div>
+
+    <div class="row" style="margin-top: 28px;">
+      <button type="button" id="save">Save</button>
+      <span id="status"></span>
+    </div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

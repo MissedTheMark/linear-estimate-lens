@@ -1,0 +1,108 @@
+#lel-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  width: 250px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+#lel-panel .lel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.04);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+#lel-panel .lel-title {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+#lel-panel .lel-toggle {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.6;
+  padding: 0 4px;
+}
+#lel-panel .lel-toggle:hover { opacity: 1; }
+
+#lel-panel.lel-collapsed .lel-body { display: none; }
+
+#lel-panel .lel-body { padding: 10px; }
+
+#lel-panel .lel-badge {
+  display: flex;
+  justify-content: center;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+#lel-panel .lel-good { background: #e6f6ec; color: #1a7f43; }
+#lel-panel .lel-warn { background: #fdf3e2; color: #a86400; }
+#lel-panel .lel-bad { background: #fcebeb; color: #b42318; }
+#lel-panel .lel-neutral { background: rgba(0, 0, 0, 0.05); color: inherit; opacity: 0.8; }
+
+#lel-panel .lel-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+}
+#lel-panel .lel-k { opacity: 0.6; }
+#lel-panel .lel-v { text-align: right; }
+
+#lel-panel .lel-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  opacity: 0.55;
+  font-size: 11px;
+  text-align: center;
+}
+
+#lel-panel .lel-muted { opacity: 0.6; }
+#lel-panel .lel-err { color: #b42318; }
+#lel-panel .lel-link {
+  margin-top: 8px;
+  border: none;
+  background: transparent;
+  color: #3b82f6;
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  #lel-panel {
+    color: #e6e6e6;
+    background: #1c1c1f;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+  #lel-panel .lel-head {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  #lel-panel .lel-good { background: rgba(46, 160, 87, 0.18); color: #6ee7a0; }
+  #lel-panel .lel-warn { background: rgba(210, 153, 34, 0.18); color: #f0c674; }
+  #lel-panel .lel-bad { background: rgba(180, 35, 24, 0.22); color: #ff8b80; }
+  #lel-panel .lel-neutral { background: rgba(255, 255, 255, 0.07); }
+  #lel-panel .lel-foot { border-top-color: rgba(255, 255, 255, 0.1); }
+}

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Linear Estimate Lens",
+  "version": "0.1.0",
+  "description": "On a Linear issue, compares the estimate against how long it spent In Progress / In Review.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.linear.app/*"],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://linear.app/*"],
+      "js": ["src/content.js"],
+      "css": ["src/panel.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "src/options.html",
+  "action": {
+    "default_title": "Linear Estimate Lens"
+  }
+}
