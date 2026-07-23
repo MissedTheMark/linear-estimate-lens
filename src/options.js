@@ -26,8 +26,7 @@ function updateUnitLabels() {
 }
 
 function renderMappingRows(table) {
-  const el = $("mappingTable");
-  el.innerHTML = "";
+  $("mappingTable").replaceChildren();
   const entries = Object.entries(table).sort(
     (a, b) => Number(a[0]) - Number(b[0])
   );
@@ -36,15 +35,31 @@ function renderMappingRows(table) {
 }
 
 function addMappingRow(pts = "", val = "") {
-  const el = $("mappingTable");
   const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><input type="number" class="pts" min="0" step="1" value="${pts}" style="width:80px" /> pts</td>
-    <td>→ <input type="number" class="val" min="0" step="0.5" value="${val}" style="width:90px" /> <span class="unit-sfx">${unitSuffix()}</span></td>
-    <td><button type="button" class="secondary del">✕</button></td>
-  `;
-  tr.querySelector(".del").addEventListener("click", () => tr.remove());
-  el.appendChild(tr);
+
+  const ptsCell = document.createElement("td");
+  const ptsInput = document.createElement("input");
+  Object.assign(ptsInput, { type: "number", className: "pts num", min: "0", step: "1" });
+  ptsInput.value = pts;
+  ptsCell.append(ptsInput, " pts");
+
+  const valCell = document.createElement("td");
+  const valInput = document.createElement("input");
+  Object.assign(valInput, { type: "number", className: "val num", min: "0", step: "0.5" });
+  valInput.value = val;
+  const sfx = document.createElement("span");
+  sfx.className = "unit-sfx";
+  sfx.textContent = unitSuffix();
+  valCell.append("→ ", valInput, " ", sfx);
+
+  const delCell = document.createElement("td");
+  const del = document.createElement("button");
+  Object.assign(del, { type: "button", className: "btn icon", textContent: "✕", title: "Remove row" });
+  del.addEventListener("click", () => tr.remove());
+  delCell.append(del);
+
+  tr.append(ptsCell, valCell, delCell);
+  $("mappingTable").appendChild(tr);
 }
 
 function readMapping() {
@@ -59,12 +74,14 @@ function readMapping() {
 
 function renderWorkdays(selected) {
   const el = $("workdays");
-  el.innerHTML = "";
+  el.replaceChildren();
   for (let d = 0; d < 7; d++) {
     const lbl = document.createElement("label");
-    lbl.innerHTML = `<input type="checkbox" value="${d}" ${
-      selected.includes(d) ? "checked" : ""
-    } /> ${DAY_NAMES[d]}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = String(d);
+    cb.checked = selected.includes(d);
+    lbl.append(cb, ` ${DAY_NAMES[d]}`);
     el.appendChild(lbl);
   }
 }
@@ -114,7 +131,58 @@ async function save() {
   await setConfig(cfg);
   const s = $("status");
   s.textContent = "Saved ✓";
-  setTimeout(() => (s.textContent = ""), 2000);
+  s.classList.add("ok");
+  setTimeout(() => {
+    s.textContent = "";
+    s.classList.remove("ok");
+  }, 2000);
+}
+
+function addStateToField(bucket, name) {
+  const field = bucket === "progress" ? "progressStates" : "reviewStates";
+  const current = parseList($(field).value);
+  if (!current.some((c) => c.toLowerCase() === name.toLowerCase())) current.push(name);
+  $(field).value = current.join(", ");
+}
+
+// State names, types and team keys are free-text from the Linear API and could
+// contain HTML, so every value here goes in via textContent - never innerHTML.
+function renderStateGroup(list, arr, heading) {
+  if (arr.length === 0) return;
+  const h = document.createElement("div");
+  h.className = "state-group";
+  h.textContent = heading;
+  list.appendChild(h);
+
+  for (const s of arr) {
+    const row = document.createElement("div");
+    row.className = "state-row";
+
+    const name = document.createElement("span");
+    name.className = "state-name";
+    const label = document.createElement("span");
+    label.className = "label";
+    label.textContent = s.name;
+    const pill = document.createElement("span");
+    pill.className = "pill";
+    pill.textContent = s.type;
+    name.append(label, pill);
+    if (s.teams.length) {
+      const teams = document.createElement("span");
+      teams.className = "state-teams";
+      teams.textContent = [...new Set(s.teams)].join(", ");
+      name.append(teams);
+    }
+
+    const mkBtn = (bucket, text) => {
+      const b = document.createElement("button");
+      Object.assign(b, { type: "button", className: "btn ghost mini", textContent: text });
+      b.addEventListener("click", () => addStateToField(bucket, s.name));
+      return b;
+    };
+    row.append(name, mkBtn("progress", "+ Progress"), mkBtn("review", "+ Review"));
+    list.appendChild(row);
+  }
 }
 
 async function loadStates() {
@@ -136,40 +204,11 @@ async function loadStates() {
     }
     const list = $("stateList");
     list.hidden = false;
-    list.innerHTML = "";
-    const started = [...byName.values()].filter((s) => s.type === "started");
-    const others = [...byName.values()].filter((s) => s.type !== "started");
-    const render = (arr, heading) => {
-      if (arr.length === 0) return;
-      const h = document.createElement("div");
-      h.style.cssText = "font-weight:600;margin:6px 0;opacity:.6;font-size:12px";
-      h.textContent = heading;
-      list.appendChild(h);
-      for (const s of arr) {
-        const row = document.createElement("div");
-        row.className = "state-row";
-        const teams = s.teams.length ? ` (${[...new Set(s.teams)].join(", ")})` : "";
-        row.innerHTML = `
-          <span class="state-name">${s.name}<span class="pill">${s.type}</span><span class="hint">${teams}</span></span>
-          <button type="button" class="secondary" data-name="${s.name}" data-bucket="progress">+ Progress</button>
-          <button type="button" class="secondary" data-name="${s.name}" data-bucket="review">+ Review</button>
-        `;
-        list.appendChild(row);
-      }
-    };
-    render(started, "Started states (usual candidates)");
-    render(others, "Other states");
+    list.replaceChildren();
+    const all = [...byName.values()];
+    renderStateGroup(list, all.filter((s) => s.type === "started"), "Started states (usual candidates)");
+    renderStateGroup(list, all.filter((s) => s.type !== "started"), "Other states");
     status.textContent = `Loaded ${byName.size} states.`;
-    list.querySelectorAll("button[data-bucket]").forEach((btn) =>
-      btn.addEventListener("click", () => {
-        const field = btn.dataset.bucket === "progress" ? "progressStates" : "reviewStates";
-        const current = parseList($(field).value);
-        if (!current.some((c) => c.toLowerCase() === btn.dataset.name.toLowerCase())) {
-          current.push(btn.dataset.name);
-        }
-        $(field).value = current.join(", ");
-      })
-    );
   } catch (e) {
     status.textContent = `Error: ${e.message}`;
   }

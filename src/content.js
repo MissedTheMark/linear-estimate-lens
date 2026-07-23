@@ -102,18 +102,24 @@ function renderShell(bodyHtml) {
 }
 
 function renderLoading(identifier) {
-  renderShell(`<div class="lel-muted">Analysing ${identifier}…</div>`);
+  renderShell(`<div class="lel-muted"></div>`);
+  // identifier is regex-constrained, but keep it out of innerHTML regardless.
+  document.getElementById(PANEL_ID).querySelector(".lel-muted").textContent =
+    `Analysing ${identifier}…`;
 }
 
 function renderError(resp) {
-  const openOpts =
-    resp.error === "no-key"
-      ? `<button class="lel-link" id="lel-open-options">Open options</button>`
-      : "";
-  renderShell(`<div class="lel-err">${resp.message || "Something went wrong"}</div>${openOpts}`);
-  document.getElementById("lel-open-options")?.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ type: "openOptions" });
-  });
+  renderShell(`<div class="lel-err"></div>`);
+  const el = document.getElementById(PANEL_ID);
+  // resp.message can originate from Linear API error text - never innerHTML it.
+  el.querySelector(".lel-err").textContent = resp.message || "Something went wrong";
+  if (resp.error === "no-key") {
+    const btn = document.createElement("button");
+    btn.className = "lel-link";
+    btn.textContent = "Open options";
+    btn.addEventListener("click", () => chrome.runtime.sendMessage({ type: "openOptions" }));
+    el.querySelector(".lel-body").appendChild(btn);
+  }
 }
 
 function renderResult(r) {

@@ -5,6 +5,9 @@
   "description": "On a Linear issue, compares the estimate against how long it spent In Progress / In Review.",
   "permissions": ["storage"],
   "host_permissions": ["https://api.linear.app/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src https://api.linear.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+  },
   "background": {
     "scripts": ["src/background.js"],
     "type": "module"
